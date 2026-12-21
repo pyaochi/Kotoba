@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kotoba — Learn Japanese, one character at a time</title>
+  <meta name="description" content="A calm, interactive way to learn Japanese: hiragana, katakana, kanji, JLPT N5–N1 lessons, handwriting practice and a typed-answer flashcard deck.">
+  <meta name="theme-color" content="#F5F0E6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C4472D'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23FBF8F1' font-family='serif'%3E言%3C/text%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/dmsans-n-c0-ab2b5075.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/fraunces-n-c0-dd3b0eac.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#/" class="brand" aria-label="Kotoba — home">
+        <span class="brand-mark" aria-hidden="true">言</span>
+        <span class="brand-word">kotoba<span class="brand-dot">.</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#/kana/hiragana" data-nav="hiragana">Hiragana</a>
+        <a href="#/kana/katakana" data-nav="katakana">Katakana</a>
+        <a href="#/kanji" data-nav="kanji">Kanji</a>
+        <a href="#/level/N5" data-nav="N5" class="nav-level"><span class="nav-level-tag">JLPT</span> N5</a>
+        <a href="#/level/N1" data-nav="N1" class="nav-level"><span class="nav-level-tag">JLPT</span> N1</a>
+        <a href="#/flashcards" data-nav="flashcards" class="nav-flash">Flashcards <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1">
+    <noscript>
+      <div class="container" style="padding: 4rem 0;">
+        <h1>Kotoba needs JavaScript</h1>
+        <p>Please enable JavaScript to explore the charts, lessons and flashcards.</p>
+      </div>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#/" class="brand brand--footer" aria-label="Kotoba — home">
+          <span class="brand-mark" aria-hidden="true">言</span>
+          <span class="brand-word">kotoba<span class="brand-dot">.</span></span>
+        </a>
+        <p>Small steps, taken daily. A calm place to learn the Japanese language from your first あ to N1 nuance.</p>
+        <p class="jp-note" lang="ja">継続は力なり。</p>
+        <span class="footer-translation">Keizoku wa chikara nari — consistency is strength.</span>
+      </div>
+      <div class="footer-col">
+        <h3>Learn</h3>
+        <a href="#/kana/hiragana">Hiragana chart</a>
+        <a href="#/kana/katakana">Katakana chart</a>
+        <a href="#/kanji">Kanji explorer</a>
+        <a href="#/flashcards">Flashcards</a>
+      </div>
+      <div class="footer-col">
+        <h3>JLPT path</h3>
+        <a href="#/level/N5">JLPT N5 · Foundation</a>
+        <a href="#/level/N4">JLPT N4 · Bridge</a>
+        <a href="#/level/N3">JLPT N3 · Fluency</a>
+        <a href="#/level/N2">JLPT N2 · Proficiency</a>
+        <a href="#/level/N1">JLPT N1 · Mastery</a>
+      </div>
+      <div class="footer-col footer-about">
+        <h3>A note</h3>
+        <p>Progress is stored in this browser. JLPT levels are study estimates. Dictionary data: <a href="https://www.edrdg.org/edrdg/licence.html">EDRDG · KANJIDIC &amp; JMdict</a></p>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© <span id="year"></span> Kotoba</span>
+      <span class="footer-credit">Stroke data from <a href="https://kanjivg.tagaini.net/" rel="noopener">KanjiVG</a> · CC BY-SA 3.0</span>
+      <span lang="ja">今日も、一歩ずつ。</span>
+    </div>
+    <p class="container footer-author">Created using OpenCode and AI, prompted by “PyaoChi”.</p>
+  </footer>
+
+  <script defer src="js/data-kana.js"></script>
+  <script defer src="js/data-strokes.js"></script>
+  <script defer src="js/data-kanji.js"></script>
+  <script defer src="js/data-vocab.js"></script>
+  <script defer src="js/data-levels.js"></script>
+  <script defer src="js/data-lessons-n5n4.js"></script>
+  <script defer src="js/data-lessons-n3n2.js"></script>
+  <script defer src="js/data-lessons-n1.js"></script>
+  <script defer src="js/passages.js"></script>
+  <script defer src="js/course.js"></script>
+  <script defer src="js/word-bank.js"></script>
+  <script defer src="js/kanji-library.js"></script>
+  <script defer src="js/decks.js"></script>
+  <script defer src="js/mock-listening.js"></script>
+  <script defer src="js/mock-paper.js"></script>
+  <script defer src="js/mock.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
