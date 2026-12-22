@@ -1311,7 +1311,6 @@ em { font-style: italic; }
 .trace-result { font-size:.87rem; margin-top:.55rem; text-align:center; line-height:1.45; min-height:2.9em; }
 .trace-result[data-state="pass"] { color:var(--moss); font-weight:600; }
 .trace-result[data-state="retry"] { color:var(--vermilion-dark); font-weight:600; }
-.is-blank .trace-wrap { background:#FCFAF5; }
 .is-blank .trace-svg { visibility:hidden; }
 .is-blank .trace-steps, .is-blank .trace-play { display:none; }
 .trace-play { color: var(--ink); font-weight: 600; }

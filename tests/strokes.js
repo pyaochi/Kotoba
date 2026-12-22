@@ -16,6 +16,7 @@
         const paths=[...document.querySelectorAll('.trace-stroke')];
         const result=q('.trace-result');
         const tag=`${script} ${i} blank=${blank}`;
+        if (!getComputedStyle(q('.trace-wrap')).backgroundImage.includes('repeating-linear-gradient')) errors.push(tag+' grid missing');
         if (!paths.length || (getComputedStyle(q('.trace-svg')).visibility==='hidden')!==blank) errors.push(tag);
         function draw(path,reverse=false) {
           const matrix=path.getScreenCTM();
