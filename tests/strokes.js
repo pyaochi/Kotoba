@@ -38,6 +38,15 @@
           else accepted++;
         });
         if(!result.textContent.includes('Complete')) errors.push(tag+' incomplete');
+        if (!blank) {
+          q('#trace-blank').click();
+          const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+          if (pixels.some(Boolean) || !q('#trace-undo').disabled || !result.textContent.startsWith('0 of'))
+            errors.push(tag+' existing ink after enabling No guides');
+          draw(paths[0]);
+          q('#trace-blank').click();
+          if (result.dataset.state!=='pass') errors.push(tag+' lost ink when restoring guides');
+        }
         q('#trace-undo').click();
         if(result.textContent.includes('Complete')) errors.push(tag+' undo');
         q('#trace-clear').click();

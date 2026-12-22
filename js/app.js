@@ -1136,7 +1136,8 @@
         blankPad=toggle.checked;
         root.classList.toggle('is-blank',blankPad);
         playBtn.hidden=blankPad;
-        if (current) strokes.pop();
+        if (blankPad) strokes = [];
+        else if (current) strokes.pop();
         current=null;
         activePointer=null;
         redraw();
