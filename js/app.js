@@ -28,6 +28,8 @@
     kanaSideCleanup: null
   };
   let lastKanjiLevel = 'N5';
+  let blankPad = false;
+  try { blankPad = localStorage.getItem('kotoba.blankPad') === 'true'; } catch {}
   let toastTimer = null;
 
   /* ---------------------------------------------------------------- utils */
@@ -776,17 +778,22 @@
               <button class="text-btn" type="button" id="trace-clear">Clear pad</button>
             </div>
           </div>
+          ${guide ? `<div class="trace-mode">
+            <label><input id="trace-blank" type="checkbox" ${blankPad?'checked':''}> No guides</label>
+            <button type="button" class="text-btn" id="trace-undo" disabled>Undo stroke</button>
+          </div>` : ''}
           <div class="trace-wrap">
             ${traceGuideHtml(guide, item.k)}
             <canvas id="trace-canvas" aria-label="Drawing pad — trace ${esc(item.k)} in stroke order with your finger, stylus or mouse"></canvas>
           </div>
+          ${guide ? '<p class="trace-result" role="status" aria-live="polite"></p>' : ''}
           <div class="trace-nav">
             <button type="button" class="text-btn" data-step-by="-1" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
             <span role="status">${idx + 1} / ${cells.length}</span>
             <button type="button" class="btn btn--primary btn--sm" data-step-by="1">${idx === cells.length - 1 ? 'Start over' : 'Next'} <span lang="ja">${cells[(idx + 1) % cells.length].k}</span> →</button>
           </div>
           <p class="trace-hint">${guide
-            ? 'Numbers mark where each stroke starts. Press <strong>Watch strokes</strong> to see the order and direction, then trace over the guide with your finger, stylus or mouse.'
+            ? 'Lift your finger or pen after each stroke. Green strokes stay. If you miss, try that stroke again.'
             : 'Draw with a mouse, stylus or finger. Use the square as a guide, not a cage.'}</p>
           ${traceStepsHtml(guide)}
         </div>`;
@@ -847,16 +854,97 @@
     selectCell(0, false);
   }
 
+  // Compare points at equal distances along each stroke, independent of pen speed.
+  const intervals = 32;
+  const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  function sampleInk(points) {
+    const lengths = [0];
+    for (let i=1;i<points.length;i++) lengths.push(lengths[i-1]+distance(points[i],points[i-1]));
+    const length = lengths.at(-1);
+    if (!length) return null;
+    let j=1;
+    const samples = Array.from({length:intervals+1},(_,i)=>{
+      const d = length*i/intervals;
+      while (j<points.length-1 && lengths[j]<d) j++;
+      const t = (d-lengths[j-1])/(lengths[j]-lengths[j-1]);
+      const a=points[j-1], b=points[j];
+      return {x:a.x+t*(b.x-a.x), y:a.y+t*(b.y-a.y)};
+    });
+    return {length,samples};
+  }
+
+  function sampleGuide(path) {
+    const len = path.getTotalLength();
+    const matrix = path.transform.baseVal.consolidate()?.matrix;
+    const samples = Array.from({length:intervals+1},(_,i)=>{
+      const point = path.getPointAtLength(len*i/intervals);
+      const p = matrix ? point.matrixTransform(matrix) : point;
+      return {x:p.x/109, y:p.y/109};
+    });
+    return {samples,length:len*(matrix?.a ?? 1)/109};
+  }
+
+  function checkStroke(points, refs, index, blank) {
+    const ink = sampleInk(points);
+    if (!ink) return 'Draw a stroke instead of tapping.';
+    const ref = refs[index];
+    const ratio = ink.length/ref.length;
+    const tolerance = Math.min(.09,.026+ref.length*.115)*(blank?1.45:1);
+    // Compare position and shape separately so a small offset is less important
+    // than a missing curve, a shortcut or drawing in the opposite direction.
+    function compare(target, reverse=false) {
+      let dx=0,dy=0,sum=0,peak=0;
+      ink.samples.forEach((p,i)=>{
+        const q=target.samples[reverse?intervals-i:i];
+        const x=p.x-q.x, y=p.y-q.y;
+        dx+=x; dy+=y; sum+=x*x+y*y;
+        peak=Math.max(peak,Math.hypot(x,y));
+      });
+      const n=ink.samples.length;
+      const shape=Math.sqrt(Math.max(0,sum/n-(dx*dx+dy*dy)/(n*n)));
+      return {error:Math.sqrt(sum/n),shape,peak};
+    }
+    const match=compare(ref);
+    const backward=compare(ref,true);
+    if (backward.shape<match.shape*.7 && backward.error<tolerance*1.3)
+      return 'Try the opposite direction.';
+    if (refs.some((other,i)=>i!==index && compare(other).error<Math.min(.06,match.error*.65)))
+      return 'Check the stroke order.';
+    if (ratio < (blank ? .52 : .62)) return 'Try a longer stroke.';
+    if (ratio > (blank ? 1.85 : 1.65)) return 'Shorten the stroke or lift your pen sooner.';
+    if (distance(ink.samples[0],ref.samples[0])>tolerance*1.65)
+      return 'Check where you start.';
+    if (match.error>tolerance || match.peak>tolerance*1.95)
+      return 'Check the position and end point.';
+    if (match.shape>Math.min(tolerance*.76,ref.length*.18))
+      return 'Check the shape and direction.';
+    return '';
+  }
+
   function initTrace(root) {
     const canvas = root.querySelector('#trace-canvas');
     const clearBtn = root.querySelector('#trace-clear');
     if (!canvas || !canvas.getContext) return null;
     const ctx = canvas.getContext('2d');
+    const refs = Array.from(root.querySelectorAll('.trace-stroke'),sampleGuide);
+    const result = root.querySelector('.trace-result');
+    const toggle = root.querySelector('#trace-blank');
+    const undo = root.querySelector('#trace-undo');
     let strokes = [];
     let current = null;
     let activePointer = null;
     let dpr = 1;
     let size = 0;
+
+    function feedback(reason='') {
+      if (!result) return;
+      const n=strokes.length;
+      undo.disabled=!n;
+      result.dataset.state=reason?'retry':n?'pass':'ready';
+      result.textContent = reason ? `Retry stroke ${n+1}. ${reason}` :
+        n===refs.length ? `✓ Complete! ${n} of ${n} strokes correct.` :
+        `${n?'✓ Correct · ':''}${n} of ${refs.length} strokes · ${blankPad?'Write from memory':'Follow the numbers'}`;
+    }
 
     function pointFrom(event) {
       const rect = canvas.getBoundingClientRect();
@@ -879,6 +967,7 @@
       ctx.lineWidth = lineWidth;
 
       strokes.forEach(stroke => {
+        ctx.strokeStyle=ctx.fillStyle=stroke===current || !refs.length ? '#C4472D' : '#4F6A50';
         if (!stroke.length) return;
         if (stroke.length === 1) {
           ctx.beginPath();
@@ -912,6 +1001,7 @@
     }
 
     function onDown(event) {
+      if (activePointer!==null || (refs.length && strokes.length===refs.length)) return;
       if (event.pointerType === 'mouse' && event.button !== 0) return;
       if (playing) stopDemo();
       event.preventDefault();
@@ -932,8 +1022,14 @@
     }
     function onEnd(event) {
       if (activePointer === event.pointerId) {
+        const cancelled = event.type!=='pointerup';
+        if (!cancelled) onMove(event);
+        const reason = !cancelled && refs.length ? checkStroke(current,refs,strokes.length-1,blankPad) : '';
+        if (cancelled || reason) strokes.pop();
         activePointer = null;
         current = null;
+        redraw();
+        feedback(reason);
       }
     }
 
@@ -950,6 +1046,7 @@
         current = null;
         activePointer = null;
         redraw();
+        feedback();
         showToast('Pad cleared.');
       });
     }
@@ -1033,6 +1130,31 @@
     }
 
     if (playBtn) playBtn.addEventListener('click', startDemo);
+    if (toggle) {
+      function setMode() {
+        stopDemo();
+        blankPad=toggle.checked;
+        root.classList.toggle('is-blank',blankPad);
+        playBtn.hidden=blankPad;
+        if (current) strokes.pop();
+        current=null;
+        activePointer=null;
+        redraw();
+        feedback();
+      }
+      toggle.onchange=()=>{
+        setMode();
+        try { localStorage.setItem('kotoba.blankPad',String(blankPad)); } catch {}
+      };
+      undo.onclick=()=>{
+        if (current) return;
+        stopDemo();
+        strokes.pop();
+        redraw();
+        feedback();
+      };
+      setMode();
+    }
 
     let ro = null;
     if ('ResizeObserver' in window) {

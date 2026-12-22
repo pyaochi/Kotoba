@@ -1304,6 +1304,16 @@ em { font-style: italic; }
   margin-top: 1rem;
 }
 .trace-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem 0.85rem; }
+.trace-mode { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.45rem; font-size:.86rem; }
+.trace-mode label { display:flex; gap:.45rem; align-items:center; cursor:pointer; min-height:2.5rem; }
+.trace-mode input { accent-color:var(--moss); width:1rem; height:1rem; }
+.trace-mode button:disabled { opacity:.45; cursor:default; }
+.trace-result { font-size:.87rem; margin-top:.55rem; text-align:center; line-height:1.45; min-height:2.9em; }
+.trace-result[data-state="pass"] { color:var(--moss); font-weight:600; }
+.trace-result[data-state="retry"] { color:var(--vermilion-dark); font-weight:600; }
+.is-blank .trace-wrap { background:#FCFAF5; }
+.is-blank .trace-svg { visibility:hidden; }
+.is-blank .trace-steps, .is-blank .trace-play { display:none; }
 .trace-play { color: var(--ink); font-weight: 600; }
 .trace-play:hover { color: var(--vermilion); }
 .trace-play-icon { display: inline-block; margin-right: 0.1rem; font-size: 0.7em; transition: transform 0.2s var(--ease); }
