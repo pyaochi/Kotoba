@@ -16,6 +16,12 @@
         const paths=[...document.querySelectorAll('.trace-stroke')];
         const result=q('.trace-result');
         const tag=`${script} ${i} blank=${blank}`;
+        const sound=q('.trace-mode .kana-preview-romaji').getBoundingClientRect();
+        const example=q('.kana-example, .kana-fallback').getBoundingClientRect();
+        if (q('.kana-preview') || Math.abs(sound.left+sound.width/2-rect.left-rect.width/2)>1 ||
+            sound.left<q('.trace-mode label').getBoundingClientRect().right ||
+            sound.right>q('#trace-undo').getBoundingClientRect().left || example.top<rect.bottom)
+          errors.push(tag+' layout');
         if (!getComputedStyle(q('.trace-wrap')).backgroundImage.includes('repeating-linear-gradient')) errors.push(tag+' grid missing');
         if (!paths.length || (getComputedStyle(q('.trace-svg')).visibility==='hidden')!==blank) errors.push(tag);
         function draw(path,reverse=false) {

@@ -747,30 +747,14 @@
       }
       const item = cells[idx];
       const example = item.ex ? { jp: item.ex[0], romaji: item.ex[1], en: item.ex[2] } : null;
-      const long = item.k.length > 1;
       const guide = getStrokeGuide(script, item.k);
 
       side.innerHTML = `
         <div class="kana-card">
           <div class="kana-card-top">
-            <span class="mini-label">Selected character</span>
+            <span class="kana-preview-script">${data.name} · ${esc(item.section)}</span>
             <button class="hear-btn" type="button" data-speak="${esc(item.k)}" aria-label="Hear ${esc(item.k)} pronounced">Hear it <span aria-hidden="true">♪</span></button>
           </div>
-          <div class="kana-card-main">
-            <span class="kana-preview ${long ? 'is-combo' : ''}" lang="ja">${esc(item.k)}</span>
-            <div class="kana-preview-meta">
-              <span class="kana-preview-romaji">${esc(item.r)}</span>
-              <span class="kana-preview-script">${data.name} · ${esc(item.section)}</span>
-            </div>
-          </div>
-          ${example
-            ? `<div class="kana-example">
-                 <span class="kana-example-jp" lang="ja">${esc(example.jp)}</span>
-                 <span class="kana-example-meta"><em>${esc(example.romaji)}</em> · ${esc(example.en)}</span>
-               </div>`
-            : `<p class="kana-fallback">A ${esc(item.section.toLowerCase())} sound in ${data.name}. Listen, repeat, then trace the strokes below.</p>`}
-          ${item.note ? `<p class="kana-note"><span aria-hidden="true">✎</span><span>${esc(item.note)}</span></p>` : ''}
-
           <div class="trace-head">
             <span class="mini-label">Trace &amp; write</span>
             <div class="trace-tools">
@@ -778,15 +762,23 @@
               <button class="text-btn" type="button" id="trace-clear">Clear pad</button>
             </div>
           </div>
-          ${guide ? `<div class="trace-mode">
-            <label><input id="trace-blank" type="checkbox" ${blankPad?'checked':''}> No guides</label>
-            <button type="button" class="text-btn" id="trace-undo" disabled>Undo stroke</button>
-          </div>` : ''}
+          <div class="trace-mode">
+            ${guide ? `<label><input id="trace-blank" type="checkbox" ${blankPad?'checked':''}> No guides</label>` : ''}
+            <span class="kana-preview-romaji">${esc(item.r)}</span>
+            ${guide ? '<button type="button" class="text-btn" id="trace-undo" disabled>Undo stroke</button>' : ''}
+          </div>
           <div class="trace-wrap">
             ${traceGuideHtml(guide, item.k)}
             <canvas id="trace-canvas" aria-label="Drawing pad — trace ${esc(item.k)} in stroke order with your finger, stylus or mouse"></canvas>
           </div>
           ${guide ? '<p class="trace-result" role="status" aria-live="polite"></p>' : ''}
+          ${example
+            ? `<div class="kana-example">
+                 <span class="kana-example-jp" lang="ja">${esc(example.jp)}</span>
+                 <span class="kana-example-meta"><em>${esc(example.romaji)}</em> · ${esc(example.en)}</span>
+               </div>`
+            : `<p class="kana-fallback">Listen to the sound, repeat it, then write it in the pad above.</p>`}
+          ${item.note ? `<p class="kana-note"><span aria-hidden="true">✎</span><span>${esc(item.note)}</span></p>` : ''}
           <div class="trace-nav">
             <button type="button" class="text-btn" data-step-by="-1" ${idx === 0 ? 'disabled' : ''}>← Previous</button>
             <span role="status">${idx + 1} / ${cells.length}</span>
